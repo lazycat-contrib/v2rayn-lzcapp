@@ -1,0 +1,54 @@
+name: Store version fix
+
+# 临时工作流：查看/删除喵喵商店里误发的版本。用完即删。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: list or delete
+        required: true
+        default: list
+      version_id:
+        description: versionId to delete (required when mode=delete)
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect or delete store version
+        env:
+          APPSTORE_URL: ${{ secrets.APPSTORE_URL }}
+          APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          VERSION_ID: ${{ inputs.version_id }}
+          APP_ID: "980"
+        run: |
+          set -euo pipefail
+          base="${APPSTORE_URL%/}"
+          echo "base=${base} token_len=${#APPSTORE_TOKEN}"
+          code=$(curl -sS -o app.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${APPSTORE_TOKEN}" \
+            -H "Accept: application/json" \
+            "${base}/api/v1/apps/${APP_ID}")
+          echo "GET /api/v1/apps/${APP_ID} -> ${code}"
+          head -c 4000 app.json; echo
+          if [[ "${code}" != "200" ]]; then
+            echo "cannot read app" >&2
+            exit 1
+          fi
+          if [[ "${MODE}" == "delete" ]]; then
+            [[ -n "${VERSION_ID}" ]] || { echo "version_id is required" >&2; exit 1; }
+            dcode=$(curl -sS -o del.json -w '%{http_code}' -X DELETE \
+              -H "Authorization: Bearer ${APPSTORE_TOKEN}" \
+              -H "Accept: application/json" \
+              "${base}/api/v1/apps/${APP_ID}/versions/${VERSION_ID}")
+            echo "DELETE -> ${dcode}"
+            head -c 2000 del.json; echo
+            [[ "${dcode}" == "200" ]] || exit 1
+          fi
