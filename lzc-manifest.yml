@@ -10,11 +10,10 @@ application:
       backend: http://v2rayn:5080/api/
     - location: /
       backend: file:///lzcapp/pkg/content/web/
-
 services:
   v2rayn:
     # upstream: ghcr.io/dockers-x/v2rayn:8.0.3
-    image: ghcr.io/dockers-x/v2rayn:8.0.3
+    image: registry.lazycat.cloud/czyt/dockers-x/v2rayn:7bacbc732b06f274
     environment:
       # 缺少管理密钥时容器会直接退出，所以密钥来自必填部署参数
       - V2RAYN_WEB_API_KEY={{ .U.api_key }}
@@ -34,7 +33,6 @@ services:
       retries: 3
       start_period: 30s
     mem_limit: 1g
-
 usage: |
   v2rayN 是一个多内核的代理客户端，本应用是它的无界面服务端加网页控制面板。
 
