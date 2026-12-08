@@ -1,0 +1,42 @@
+package: community.lazycat.app.v2rayn
+version: 8.0.3
+name: v2rayN WebAPI
+description: "Headless v2rayN API server with the bundled xray, sing-box and mihomo cores, packaged together with a web control panel for managing subscriptions, profiles and routing rules."
+min_os_version: 1.5.0
+homepage: https://github.com/dockers-x/v2rayn
+author: dockers-x
+license: GPL-3.0
+
+permissions:
+  required:
+    - net.internet
+
+locales:
+  zh:
+    name: "v2rayN WebAPI"
+    description: "无界面的 v2rayN 服务端，内置 xray、sing-box、mihomo 三种代理内核，并附带网页控制面板，可管理订阅、节点与路由规则。"
+    usage: |
+      首次打开应用会看到登录页，输入部署时设置的管理密钥即可进入。
+      管理密钥在部署向导里生成并显示，请先记下；之后可在应用配置中查看或修改。
+
+      说明：
+      - 应用只提供控制面板与 API，代理端口没有对公网开放。
+        如需让设备通过本应用上网，请在懒猫主机上另行转发 10808 端口，
+        并注意该端口不做身份验证，只适合在可信局域网内使用。
+      - 数据（订阅、节点、配置）保存在应用数据目录，升级不会丢失。
+      - 本应用为社区打包版本，上游为 github.com/2dust/v2rayN（GPL-3.0）。
+  en:
+    name: "v2rayN WebAPI"
+    description: "Headless v2rayN API server with the bundled xray, sing-box and mihomo cores, packaged together with a web control panel for managing subscriptions, profiles and routing rules."
+    usage: |
+      The first visit shows a login page. Enter the management key configured during deployment.
+
+      The key is generated and displayed in the setup wizard, so note it down first.
+      You can review or change it later in the application settings.
+
+      Notes:
+      - The application exposes the control panel and API only; the proxy port is not published.
+        To route other devices through it, forward port 10808 on the LazyCat host yourself.
+        That port has no authentication and is suitable for trusted LANs only.
+      - Subscriptions, profiles and settings live in the application data directory and survive upgrades.
+      - Community packaging of github.com/2dust/v2rayN (GPL-3.0).

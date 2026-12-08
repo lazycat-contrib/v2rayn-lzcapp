@@ -1,0 +1,41 @@
+version: 1
+
+project:
+  root: .
+  build_config: lzc-build.yml
+  package_file: package.yml
+  output: dist/v2rayn.lpk
+  target_arch: amd64
+
+update:
+  strategy: publish
+  allow_downgrade: false
+  version_source:
+    type: image
+    image: v2rayn
+
+build:
+  run_buildscript: false
+
+images:
+  - id: v2rayn
+    target: service
+    service: v2rayn
+    source: ghcr.io/dockers-x/v2rayn
+    channel: stable
+    sort: semver
+    tag_regex: '^\d+\.\d+\.\d+$'
+    version_regex: '^(?P<version>\d+\.\d+\.\d+)$'
+    # 加速镜像对该镜像返回 NAME_UNKNOWN（内容策略拦截），
+    # 因此走 LazyCat 交付，由 Action 复制到懒猫镜像仓库
+    delivery:
+      mode: lazycat
+
+stores:
+  official:
+    enabled: false
+  private:
+    enabled: true
+    skip_if_version_exists: true
+    name: v2rayN WebAPI
+    summary: 无界面 v2rayN 服务端，内置 xray / sing-box / mihomo 内核，附网页控制面板

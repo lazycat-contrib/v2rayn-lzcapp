@@ -1,0 +1,56 @@
+application:
+  subdomain: v2rayn
+  public_path:
+    - /
+  upstreams:
+    # 上游镜像只提供 REST API，根路径按设计返回 404。
+    # /api 转发到容器内的 API（去掉 location 前缀后拼回 /api/），
+    # 其余路径由 LPK 的 content 目录提供静态控制面板。
+    - location: /api
+      backend: http://v2rayn:5080/api/
+    - location: /
+      backend: file:///lzcapp/pkg/content/web/
+
+services:
+  v2rayn:
+    # upstream: ghcr.io/dockers-x/v2rayn:8.0.3
+    image: ghcr.io/dockers-x/v2rayn:8.0.3
+    environment:
+      # 缺少管理密钥时容器会直接退出，所以密钥来自必填部署参数
+      - V2RAYN_WEB_API_KEY={{ .U.api_key }}
+      - V2RAYN_WEB_ALLOWED_ORIGINS=https://{{ .S.AppDomain }}
+    # 容器以 UID 10001 运行，首次启动要把 .NET 单文件包解压到 /data
+    setup_script: |
+      mkdir -p /lzcapp/var/v2rayn
+      chown -R 10001:10001 /lzcapp/var/v2rayn
+    binds:
+      - /lzcapp/var/v2rayn:/data
+    healthcheck:
+      test:
+        - CMD
+        - /usr/local/bin/v2rayn-healthcheck
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    mem_limit: 1g
+
+usage: |
+  v2rayN 是一个多内核的代理客户端，本应用是它的无界面服务端加网页控制面板。
+
+  首次使用：
+  1. 打开应用会看到登录页。
+  2. 输入部署时生成的管理密钥——向导里会显示，请先记下来。
+     之后可以在应用配置中查看该参数。
+  3. 登录后即可添加订阅、导入节点、选择路由规则。
+
+  关于代理端口（重要）：
+  - 应用只开放控制面板与 API。容器内的 10808 代理端口没有对外发布，
+    因此默认不能直接用它上网。
+  - 如需让局域网设备通过本应用代理，需要在懒猫主机上把 10808 端口转发出去。
+    该端口不做身份验证，任何能访问它的人都可以使用，只建议在可信局域网内开启。
+
+  数据保存在应用数据目录，升级不会丢失。首次启动会解压 .NET 运行包，约需十几秒。
+
+  本应用为社区打包版本，上游为 github.com/2dust/v2rayN（GPL-3.0），
+  镜像由 github.com/dockers-x/v2rayn 构建。

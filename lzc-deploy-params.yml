@@ -1,0 +1,13 @@
+params:
+  - id: api_key
+    type: secret
+    name: "Management Key"
+    description: "Password used to log in to the web control panel and to authenticate API requests. Keep it private."
+    default_value: "$random(len=32)"
+    optional: false
+
+locales:
+  zh:
+    api_key:
+      name: "管理密钥"
+      description: "登录网页控制面板以及调用 API 用的密钥，请妥善保管。"
