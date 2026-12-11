@@ -12,8 +12,8 @@ application:
       backend: file:///lzcapp/pkg/content/web/
 services:
   v2rayn:
-    # upstream: ghcr.io/dockers-x/v2rayn:8.0.3
-    image: registry.lazycat.cloud/czyt/dockers-x/v2rayn:7bacbc732b06f274
+    # upstream: ghcr.io/dockers-x/v2rayn:8.0.4
+    image: registry.lazycat.cloud/czyt/dockers-x/v2rayn:a55f3bc7c6d82550
     environment:
       # 缺少管理密钥时容器会直接退出，所以密钥来自必填部署参数
       - V2RAYN_WEB_API_KEY={{ .U.api_key }}

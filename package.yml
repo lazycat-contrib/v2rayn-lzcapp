@@ -1,16 +1,14 @@
 package: community.lazycat.app.v2rayn
-version: 8.0.3
+version: 8.0.4
 name: v2rayN WebAPI
 description: "Headless v2rayN API server with the bundled xray, sing-box and mihomo cores, packaged together with a web control panel for managing subscriptions, profiles and routing rules."
 min_os_version: 1.5.0
 homepage: https://github.com/dockers-x/v2rayn
 author: dockers-x
 license: GPL-3.0
-
 permissions:
   required:
     - net.internet
-
 locales:
   zh:
     name: "v2rayN WebAPI"
